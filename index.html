@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suraksha Voice - Scam Shield</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 16px; background: #f4f6f9; color: #1a202c;
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.4rem; margin: 0; color: #0f4c81; }
+    .lang-btn {
+      padding: 10px 16px; font-size: 1rem; font-weight: bold;
+      border: 2px solid #0f4c81; border-radius: 12px;
+      background: #fff; color: #0f4c81; cursor: pointer;
+    }
+    .modes {
+      display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px;
+    }
+    .mode-btn {
+      padding: 16px; font-size: 1.15rem; font-weight: 700;
+      border: none; border-radius: 14px; text-align: left;
+      background: #e2e8f0; color: #1a202c; cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-btn.active { background: #0f4c81; color: #fff; }
+    .mode-btn.emergency.active { background: #c53030; color: #fff; }
+    .chat-box {
+      flex: 1; background: #fff; border-radius: 16px; padding: 16px;
+      overflow-y: auto; max-height: 45vh; margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg {
+      padding: 14px; border-radius: 14px; font-size: 1.15rem; line-height: 1.5;
+      max-width: 90%;
+    }
+    .msg.user { background: #ebf8ff; align-self: flex-end; color: #2b6cb0; }
+    .msg.bot { background: #edf2f7; align-self: flex-start; color: #1a202c; }
+    .controls { display: flex; flex-direction: column; gap: 10px; }
+    .mic-btn {
+      padding: 22px; font-size: 1.35rem; font-weight: 800;
+      border: none; border-radius: 18px; background: #2f855a; color: #fff;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(47,133,90,0.3);
+    }
+    .mic-btn.listening { background: #dd6b20; animation: pulse 1.2s infinite; }
+    .text-fallback { display: flex; gap: 8px; }
+    input[type="text"] {
+      flex: 1; padding: 14px; font-size: 1.05rem; border-radius: 12px;
+      border: 1px solid #cbd5e0;
+    }
+    .send-btn {
+      padding: 14px 20px; font-size: 1.05rem; font-weight: bold;
+      border: none; border-radius: 12px; background: #0f4c81; color: #fff;
+    }
+    .helpline {
+      text-align: center; margin-top: 12px; font-size: 1rem; font-weight: bold;
+      color: #c53030;
+    }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="app-title">🛡️ Suraksha Voice</h1>
+  <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">हिंदी में बदलें</button>
+</header>
+
+<div class="modes">
+  <button class="mode-btn active" id="btn-check" onclick="setMode('check')">
+    🔍 Is this a scam?
+  </button>
+  <button class="mode-btn emergency" id="btn-emergency" onclick="setMode('emergency')">
+    🚨 I've just been scammed
+  </button>
+  <button class="mode-btn" id="btn-drill" onclick="setMode('drill')">
+    🎯 Practice Scam Drill
+  </button>
+</div>
+
+<div class="chat-box" id="chat-box"></div>
+
+<div class="controls">
+  <button class="mic-btn" id="mic-btn" onclick="startListening()">
+    🎤 Tap & Speak
+  </button>
+  <div class="text-fallback">
+    <input type="text" id="text-input" placeholder="Or type / paste message here..." />
+    <button class="send-btn" onclick="sendText()">Send</button>
+  </div>
+</div>
+
+<div class="helpline" id="helpline-banner">
+  Emergency Cyber Helpline: Call 1930 | cybercrime.gov.in
+</div>
+
+<script>
+  let currentLang = "en";
+  let currentMode = "check";
+  let conversation = [];
+
+  const UI_TEXT = {
+    en: {
+      toggle: "हिंदी में बदलें",
+      check: "🔍 Is this a scam?",
+      emergency: "🚨 I've just been scammed",
+      drill: "🎯 Practice Scam Drill",
+      mic: "🎤 Tap & Speak",
+      listening: "👂 Listening... Speak now",
+      placeholder: "Or type / paste message here...",
+      helpline: "Emergency Cyber Helpline: Call 1930 | cybercrime.gov.in",
+      greetings: {
+        check: "Tell me about the call or read out the message. I will check if it is safe.",
+        emergency: "Stay calm. First, call 1930 and your bank right now to block your account. Tell me what happened.",
+        drill: "Let's practice! I will pretend to be a scammer. Say 'Start' when you are ready."
+      }
+    },
+    hi: {
+      toggle: "Switch to English",
+      check: "🔍 क्या यह धोखाधड़ी है?",
+      emergency: "🚨 मेरे साथ अभी ठगी हुई है",
+      drill: "🎯 धोखाधड़ी से बचने का अभ्यास",
+      mic: "🎤 दबाएं और बोलें",
+      listening: "👂 सुन रहा हूँ... अब बोलें",
+      placeholder: "यहाँ संदेश लिखें या पेस्ट करें...",
+      helpline: "आपातकालीन साइबर हेल्पलाइन: 1930 पर कॉल करें",
+      greetings: {
+        check: "मुझे उस कॉल या संदेश के बारे में बताएं। मैं जांच कर बताऊंगा कि यह सुरक्षित है या नहीं।",
+        emergency: "घबराएं नहीं। सबसे पहले अभी 1930 और अपने बैंक को कॉल करें। फिर मुझे बताएं क्या हुआ।",
+        drill: "आइए अभ्यास करें! मैं एक नकली कॉलर बनूंगा। तैयार होने पर 'शुरू करें' बोलें।"
+      }
+    }
+  };
+
+  function toggleLang() {
+    currentLang = currentLang === "en" ? "hi" : "en";
+    updateUI();
+    resetConversation();
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(`btn-${mode}`).classList.add("active");
+    resetConversation();
+  }
+
+  function updateUI() {
+    const t = UI_TEXT[currentLang];
+    document.getElementById("lang-toggle").innerText = t.toggle;
+    document.getElementById("btn-check").innerText = t.check;
+    document.getElementById("btn-emergency").innerText = t.emergency;
+    document.getElementById("btn-drill").innerText = t.drill;
+    document.getElementById("mic-btn").innerText = t.mic;
+    document.getElementById("text-input").placeholder = t.placeholder;
+    document.getElementById("helpline-banner").innerText = t.helpline;
+  }
+
+  function resetConversation() {
+    conversation = [];
+    const box = document.getElementById("chat-box");
+    box.innerHTML = "";
+    const greeting = UI_TEXT[currentLang].greetings[currentMode];
+    appendMessage("bot", greeting);
+    speakText(greeting);
+  }
+
+  function appendMessage(sender, text) {
+    const box = document.getElementById("chat-box");
+    const div = document.createElement("div");
+    div.className = `msg ${sender}`;
+    div.innerText = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function speakText(text) {
+    window.speechSynthesis.cancel();
+    const cleanText = text.replace(/[*#_]/g, "");
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = currentLang === "hi" ? "hi-IN" : "en-IN";
+    utterance.rate = 0.92; // Slightly slower for clarity
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function startListening() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Voice input not supported in this browser. Please use Chrome or type below.");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = currentLang === "hi" ? "hi-IN" : "en-IN";
+    recognition.interimResults = false;
+
+    const micBtn = document.getElementById("mic-btn");
+    micBtn.classList.add("listening");
+    micBtn.innerText = UI_TEXT[currentLang].listening;
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      handleUserMessage(transcript);
+    };
+
+    recognition.onerror = () => {
+      micBtn.classList.remove("listening");
+      micBtn.innerText = UI_TEXT[currentLang].mic;
+    };
+
+    recognition.onend = () => {
+      micBtn.classList.remove("listening");
+      micBtn.innerText = UI_TEXT[currentLang].mic;
+    };
+
+    recognition.start();
+  }
+
+  function sendText() {
+    const input = document.getElementById("text-input");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    handleUserMessage(text);
+  }
+
+  async function handleUserMessage(text) {
+    appendMessage("user", text);
+    conversation.push({ role: "user", content: text });
+
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: currentMode,
+          language: currentLang,
+          messages: conversation
+        })
+      });
+      const data = await res.json();
+      const reply = data.reply;
+      conversation.push({ role: "assistant", content: reply });
+      appendMessage("bot", reply);
+      speakText(reply);
+    } catch (err) {
+      const errMsg = currentLang === "hi"
+        ? "सर्वर से संपर्क नहीं हो पा रहा है। कृपया 1930 पर कॉल करें।"
+        : "Cannot reach local AI server. If urgent, call 1930 immediately.";
+      appendMessage("bot", errMsg);
+      speakText(errMsg);
+    }
+  }
+
+  // Initialize on load
+  window.onload = () => {
+    updateUI();
+    resetConversation();
+  };
+</script>
+</body>
+</html>
